@@ -365,7 +365,7 @@ golang.org/x/crypto/hkdf
 golang.org/x/crypto/pbkdf2
 golang.org/x/crypto/scrypt
 golang.org/x/crypto/sha3
-# golang.org/x/exp v0.0.0-20261201141121-3a02d0e5bd21
+# golang.org/x/exp v0.0.0-20261201173642-769317750722
 ## explicit; go 1.26.0
 golang.org/x/exp/slices
 # golang.org/x/mod v0.43.0
