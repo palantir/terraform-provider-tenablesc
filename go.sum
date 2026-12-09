@@ -157,8 +157,8 @@ github.com/mitchellh/reflectwalk v1.0.2 h1:G2LzWKi524PWgd3mLHV8Y5k7s6XUvT0Gef6zx
 github.com/mitchellh/reflectwalk v1.0.2/go.mod h1:mSTlrgnPZtwu0c4WaC2kGObEpuNDbx0jmZXqmk4esnw=
 github.com/oklog/run v1.2.0 h1:O8x3yXwah4A73hJdlrwo/2X6J62gE5qTMusH0dvz60E=
 github.com/oklog/run v1.2.0/go.mod h1:mgDbKRSwPhJfesJ4PntqFUbKQRZ50NgmZTSPlFA0YFk=
-github.com/palantir/tenablesc-client v0.30.0 h1:owlII/AlnT6X6hjEpO8/7UTY0gOD5mmAY8qLSHRDo/w=
-github.com/palantir/tenablesc-client v0.30.0/go.mod h1:NpTATChIGecBrngk6coYMQbw7lPUgUM2gYYWL743PJE=
+github.com/palantir/tenablesc-client v0.31.0 h1:KAdHu9AmFJoQUYs71eCDptdruGfGUYIUtbcaaFlaSWc=
+github.com/palantir/tenablesc-client v0.31.0/go.mod h1:tm4zAQ87mY3B73I6Ho54FlraVQz8LElEY5zDyws6uek=
 github.com/pjbgf/sha1cd v0.7.0 h1:ZRNPKHj+gfkLBf0KJv/p1Hmz+7bqCT5o311YX0nq+DA=
 github.com/pjbgf/sha1cd v0.7.0/go.mod h1:pKR5Li+qTCo+ebqITZfwPlJGoCFCvSO00qxjbNtTUFQ=
 github.com/pmezard/go-difflib v1.0.0/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=
