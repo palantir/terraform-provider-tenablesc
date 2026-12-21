@@ -439,7 +439,7 @@ google.golang.org/appengine/internal/datastore
 google.golang.org/appengine/internal/log
 google.golang.org/appengine/internal/modules
 google.golang.org/appengine/internal/remote_api
-# google.golang.org/genproto/googleapis/rpc v0.0.0-20261214173527-5f09e1c32006
+# google.golang.org/genproto/googleapis/rpc v0.0.0-20261221170044-6871568f69e5
 ## explicit; go 1.26.0
 google.golang.org/genproto/googleapis/rpc/status
 # google.golang.org/grpc v1.86.0
