@@ -19,14 +19,11 @@ func Len(str string) int {
 // It may also contain ASCII apostrophes and hyphens, but cannot start with them.
 // The classification does not use the system locale.
 func WordCount(str string) int {
-	var r rune
-	var size, n int
+	var n int
 
 	inWord := false
 
-	for len(str) > 0 {
-		r, size = utf8.DecodeRuneInString(str)
-
+	for _, r := range str {
 		switch {
 		case isAlphabet(r):
 			if !inWord {
@@ -40,8 +37,6 @@ func WordCount(str string) int {
 		default:
 			inWord = false
 		}
-
-		str = str[size:]
 	}
 
 	return n
@@ -49,7 +44,8 @@ func WordCount(str string) int {
 
 // Checks r is a letter but not a CJK ideograph.
 func isAlphabet(r rune) bool {
-	return unicode.IsLetter(r) && !unicode.Is(unicode.Han, r)
+	// Latin-1 contains no Han ideographs.
+	return unicode.IsLetter(r) && (r <= unicode.MaxLatin1 || !unicode.Is(unicode.Han, r))
 }
 
 // Width returns string width in monotype font.
@@ -60,13 +56,9 @@ func isAlphabet(r rune) bool {
 // standard for control codes: all Unicode control codes have zero width.
 // See RuneWidth for details on the differences from PHP.
 func Width(str string) int {
-	var r rune
-	var size, n int
-
-	for len(str) > 0 {
-		r, size = utf8.DecodeRuneInString(str)
+	n := 0
+	for _, r := range str {
 		n += RuneWidth(r)
-		str = str[size:]
 	}
 
 	return n
@@ -91,13 +83,16 @@ const (
 //     visible glyph and therefore zero width. PHP's mb_strwidth reports
 //     width 1 for DEL and C1.
 //   - The Unicode replacement character (utf8.RuneError) has zero width.
+//   - Values that are not valid Unicode scalar values (negative runes,
+//     UTF-16 surrogates and runes above unicode.MaxRune) have zero width.
 //
 // Other differences from PHP, such as ambiguous-width characters like
 // U+2018 (2 here, 1 in PHP), are kept for backward compatibility.
 func RuneWidth(r rune) int {
 	switch {
-	case r == utf8.RuneError || unicode.IsControl(r):
-		// Control codes and the replacement character have no visible glyph.
+	case !utf8.ValidRune(r) || r == utf8.RuneError || unicode.IsControl(r):
+		// Invalid runes, control codes and the replacement character
+		// have no visible glyph.
 		return 0
 
 	case r < wideStart:
