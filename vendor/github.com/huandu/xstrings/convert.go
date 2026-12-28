@@ -412,21 +412,25 @@ func nextWord(str string) (wt wordType, word, remaining string) {
 }
 
 func nextValidRune(str string, prev rune) (r rune, size int) {
-	var sz int
+	for i, ch := range str {
+		if ch != utf8.RuneError {
+			size = i + utf8.RuneLen(ch)
+			rem := str[size:]
 
-	for len(str) > 0 {
-		r, sz = utf8.DecodeRuneInString(str)
-		size += sz
-
-		if r != utf8.RuneError {
-			return
+			// Include combining marks in the base rune's size so a word
+			// boundary never separates a letter from its accents.
+			for j, mark := range rem {
+				if !unicode.IsMark(mark) {
+					size += j
+					return ch, size
+				}
+			}
+			size += len(rem)
+			return ch, size
 		}
-
-		str = str[sz:]
 	}
 
-	r = prev
-	return
+	return prev, len(str)
 }
 
 func toLower(buf *stringBuilder, wt wordType, str string, connector rune) {
@@ -466,28 +470,53 @@ func toLower(buf *stringBuilder, wt wordType, str string, connector rune) {
 //
 // SwapCase is not an involution for cased digraphs: ǅ → ǆ → Ǆ → ǆ.
 func SwapCase(str string) string {
-	var r rune
-	var size int
+	var buf stringBuilder
+	start := 0
 
-	buf := &stringBuilder{}
-
-	for len(str) > 0 {
-		r, size = utf8.DecodeRuneInString(str)
+	for i, r := range str {
+		var mapped rune
 
 		switch {
+		case 'a' <= r && r <= 'z':
+			mapped = r - 'a' + 'A'
+
+		case 'A' <= r && r <= 'Z':
+			mapped = r - 'A' + 'a'
+
+		case r < utf8.RuneSelf:
+			continue
+
 		case isCapitalizedRune(r):
-			buf.WriteRune(unicode.ToLower(r))
+			mapped = unicode.ToLower(r)
 
 		case unicode.IsLower(r):
-			buf.WriteRune(unicode.ToUpper(r))
+			mapped = unicode.ToUpper(r)
 
 		default:
-			buf.WriteString(str[:size])
+			continue
 		}
 
-		str = str[size:]
+		if mapped == r {
+			continue
+		}
+
+		if start == 0 {
+			buf.Grow(len(str))
+		}
+
+		// Copy untouched spans verbatim, including any invalid UTF-8 bytes.
+		if start < i {
+			buf.WriteString(str[start:i])
+		}
+		buf.WriteRune(mapped)
+		start = i + utf8.RuneLen(r)
 	}
 
+	if start == 0 {
+		return str
+	}
+
+	buf.WriteString(str[start:])
 	return buf.String()
 }
 
@@ -529,9 +558,9 @@ func FirstRuneToLower(str string) string {
 	return buf.String()
 }
 
-// Shuffle randomizes runes in a string and returns the result.
-// Invalid UTF-8 bytes are shuffled as single-byte units and kept unchanged.
-// It uses default random source in `math/rand`.
+// Shuffle randomizes the order of the runes in str using the default
+// source in math/rand. Each invalid UTF-8 byte is shuffled as a separate
+// unit. The bytes can form a valid rune in their new order.
 func Shuffle(str string) string {
 	if str == "" {
 		return str
@@ -558,8 +587,8 @@ func Shuffle(str string) string {
 	return buf.String()
 }
 
-// ShuffleSource randomizes runes in a string with given random source.
-// Invalid UTF-8 bytes are shuffled as single-byte units and kept unchanged.
+// ShuffleSource shuffles the runes in str using src. As with Shuffle,
+// reordered invalid UTF-8 bytes can form a valid rune.
 func ShuffleSource(str string, src rand.Source) string {
 	if str == "" {
 		return str
